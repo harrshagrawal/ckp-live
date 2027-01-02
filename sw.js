@@ -1,0 +1,4 @@
+// Shows notifications from CKP. It does not store pages or records on the phone.
+self.addEventListener('install', () => self.skipWaiting()); self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('push', (e) => { let d = {}; try { d = e.data.json(); } catch { /* empty */ } e.waitUntil(self.registration.showNotification('CKP', { body: d.body || 'Open the CKP app', icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || '' }, tag: d.id ? 'ckp-' + d.id : undefined })); });
+self.addEventListener('notificationclick', (e) => { e.notification.close(); const u = new URL('#' + (e.notification.data?.url || ''), self.registration.scope).href; e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((l) => { const c = l.find((x) => x.url.startsWith(self.registration.scope)); return c ? c.focus().then((w) => w.navigate(u)).catch(() => {}) : self.clients.openWindow(u); })); });
